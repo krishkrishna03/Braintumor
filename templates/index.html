@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BrainScan AI - Professional Brain Tumor Detection Tool</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f4c75 0%, #3282b8 50%, #bbe1fa 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 900px;
+      margin-top: 10px;
+      animation: fadeInUp 1s ease-out;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .card {
+      border: none;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.1), 0 5px 15px rgba(0,0,0,0.05);
+      background: rgba(255,255,255,0.98);
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15), 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .btn-primary {
+      background: linear-gradient(45deg, #00d4ff, #090979);
+      border: none;
+      border-radius: 30px;
+      padding: 15px 40px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    .btn-primary:hover::before {
+      left: 100%;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0,9,121,0.3);
+    }
+    .form-control {
+      border-radius: 12px;
+      border: 2px solid #e3f2fd;
+      transition: all 0.3s ease;
+      font-size: 1rem;
+      padding: 12px 20px;
+    }
+    .form-control:focus {
+      border-color: #00d4ff;
+      box-shadow: 0 0 0 0.2rem rgba(0, 212, 255, 0.25);
+      transform: scale(1.02);
+    }
+    #preview {
+      max-width: 100%;
+      height: auto;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      margin-top: 20px;
+      transition: transform 0.3s ease;
+    }
+    #preview:hover {
+      transform: scale(1.05);
+    }
+    .result-card {
+      background: linear-gradient(45deg, #1e3c72, #2a5298);
+      color: white;
+      border-radius: 20px;
+      margin-top: 30px;
+      animation: slideIn 0.5s ease-out;
+      padding: 30px;
+    }
+    .result-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .result-prediction {
+      background: rgba(255,255,255,0.1);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .confidence-meter {
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      height: 20px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88, #00d4ff);
+      transition: width 1s ease;
+    }
+    .probabilities {
+      margin-top: 30px;
+    }
+    .probability-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      padding: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+    }
+    .probability-bar {
+      flex: 1;
+      height: 8px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 4px;
+      margin-left: 15px;
+      overflow: hidden;
+    }
+    .probability-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+      transition: width 1s ease;
+    }
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    .loading {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .spinner-border {
+      width: 4rem;
+      height: 4rem;
+      border-width: 0.3em;
+    }
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      color: rgba(255,255,255,0.9);
+      font-size: 0.9em;
+      background: rgba(0,0,0,0.1);
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+    }
+    .hero-icon {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .badge {
+      font-size: 0.9rem;
+      padding: 8px 12px;
+    }
+    .progress-bar {
+      background: linear-gradient(45deg, #00d4ff, #090979);
+      transition: width 0.5s ease;
+    }
+    .progress-custom-height {
+      height: 8px;
+    }
+    .custom-footer-text {
+      color: rgba(255,255,255,0.8);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8">
+        <div class="card p-4">
+          <div class="text-center mb-4">
+            <i class="fas fa-brain fa-4x text-primary mb-3 hero-icon"></i>
+            <h1 class="display-4 fw-bold text-dark">BrainScan AI</h1>
+            <p class="text-muted lead">Advanced AI-powered diagnostic tool for MRI image analysis</p>
+            <p class="text-muted">Upload your MRI scan and get instant analysis with high accuracy</p>
+          </div>
+
+          <form id="uploadForm" action="/predict" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label for="fileInput" class="form-label fw-semibold">
+                <i class="fas fa-upload me-2"></i>Upload MRI Image
+              </label>
+              <input id="fileInput" type="file" name="file" accept="image/*" required class="form-control form-control-lg" title="Please select an MRI image file (PNG, JPG, JPEG)">
+              <div class="form-text">Supported formats: PNG, JPG, JPEG. Maximum file size: 10MB</div>
+            </div>
+            <div class="text-center">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-search me-2"></i>Analyze Image
+              </button>
+            </div>
+          </form>
+
+          <div class="loading" id="loading">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 fw-semibold">Processing your image...</p>
+            <div class="progress mt-3 progress-custom-height">
+              <div class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <p class="mt-2 text-muted small">This may take a few seconds</p>
+          </div>
+
+          <img id="preview" src="" alt="Image preview" class="img-fluid d-none" />
+
+          <div id="result" class="result-card p-4 d-none">
+            <!-- Results will be inserted here -->
+          </div>
+          
+          <div class="text-center mt-4 custom-footer-text">
+            <small>
+              <i class="fas fa-shield-alt me-1"></i>
+              BrainScan AI - Advanced Medical Imaging Analysis Tool<br>
+              For research and educational purposes only. Not for clinical diagnosis.
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const form = document.getElementById('uploadForm');
+    const preview = document.getElementById('preview');
+    const resultDiv = document.getElementById('result');
+    const loading = document.getElementById('loading');
+
+    // Show image preview
+    form.querySelector('input[name=file]').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if(file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          preview.src = ev.target.result;
+          preview.classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Handle form submission
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loading.classList.remove('d-none');
+      resultDiv.classList.add('d-none');
+      resultDiv.innerHTML = '';
+      const progressBar = loading.querySelector('.progress-bar');
+      progressBar.style.width = '0%';
+      
+      // Animate progress bar
+      let progress = 0;
+      const progressInterval = setInterval(() => {
+        progress += Math.random() * 15;
+        if (progress > 90) progress = 90;
+        progressBar.style.width = progress + '%';
+      }, 200);
+
+      const fileInput = form.querySelector('input[name=file]');
+      const file = fileInput.files[0];
+      const fd = new FormData();
+      fd.append('file', file);
+
+      try {
+        const res = await fetch('/predict', { method: 'POST', body: fd });
+        const json = await res.json();
+
+        clearInterval(progressInterval);
+        progressBar.style.width = '100%';
+
+        setTimeout(() => {
+          if (json.error) {
+            resultDiv.innerHTML = `<div class="alert alert-danger" role="alert"><i class="fas fa-exclamation-triangle me-2"></i>${json.error}</div>`;
+          } else {
+            const tumorTypes = {
+              'glioma': { icon: 'fas fa-brain', color: '#ff6b6b' },
+              'meningioma': { icon: 'fas fa-brain', color: '#4ecdc4' },
+              'pituitary': { icon: 'fas fa-brain', color: '#45b7d1' },
+              'notumor': { icon: 'fas fa-check-circle', color: '#96ceb4' }
+            };
+            const predictedType = tumorTypes[json.predicted_class.toLowerCase()] || { icon: 'fas fa-brain', color: '#ff6b6b' };
+            
+            resultDiv.innerHTML = `
+              <div class="result-header">
+                <h4 class="mb-3"><i class="fas fa-microscope me-2"></i>Diagnostic Analysis Complete</h4>
+              </div>
+              
+              <div class="result-prediction">
+                <div class="mb-3">
+                  <i class="${predictedType.icon} fa-2x me-2" style="color: ${predictedType.color}"></i>
+                  <h5 class="d-inline">Primary Diagnosis: <span class="badge bg-light text-dark fs-6">${json.predicted_class}</span></h5>
+                </div>
+                <div class="confidence-meter">
+                  <div class="confidence-fill" style="width: ${(json.confidence*100).toFixed(0)}%"></div>
+                </div>
+                <p class="mb-0"><strong>Confidence Level: ${(json.confidence*100).toFixed(1)}%</strong></p>
+              </div>
+              
+              <div class="probabilities">
+                <h6 class="mb-3"><i class="fas fa-chart-bar me-2"></i>Detailed Probability Analysis</h6>
+                ${Object.entries(json.all_probs).map(([k,v], index) => {
+                  const type = tumorTypes[k.toLowerCase()] || { icon: 'fas fa-brain', color: '#666' };
+                  return `
+                    <div class="probability-item">
+                      <i class="${type.icon} me-2" style="color: ${type.color}"></i>
+                      <span class="fw-semibold">${k}:</span>
+                      <div class="probability-bar">
+                        <div class="probability-fill" style="width: 0%; background-color: ${type.color}; animation-delay: ${index * 0.2}s" data-width="${(v*100).toFixed(0)}%"></div>
+                      </div>
+                      <span class="ms-2 fw-bold">${(v*100).toFixed(1)}%</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              
+              <div class="text-center mt-4">
+                <small class="text-muted">
+                  <i class="fas fa-info-circle me-1"></i>
+                  This analysis is for research purposes only. Consult a medical professional for clinical diagnosis.
+                </small>
+              </div>
+            `;
+            
+            // Animate probability bars
+            setTimeout(() => {
+              document.querySelectorAll('.probability-fill').forEach(bar => {
+                bar.style.width = bar.dataset.width;
+              });
+            }, 100);
+          }
+          resultDiv.classList.remove('d-none');
+          loading.classList.add('d-none');
+        }, 500);
+      } catch(err) {
+        clearInterval(progressInterval);
+        progressBar.style.width = '100%';
+        setTimeout(() => {
+          resultDiv.innerHTML = `<div class="alert alert-danger" role="alert"><i class="fas fa-exclamation-triangle me-2"></i>Error processing request: ${err.message}</div>`;
+          resultDiv.classList.remove('d-none');
+          loading.classList.add('d-none');
+        }, 500);
+      }
+    });
+  </script>
+</body>
+</html>

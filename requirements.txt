@@ -1,0 +1,10 @@
+flask
+tensorflow
+numpy
+Pillow
+torch
+torchvision
+opencv-python
+tqdm
+scikit-image
+matplotlib
