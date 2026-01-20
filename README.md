@@ -70,7 +70,7 @@ This project uses **Deep Learning** because:
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/yourusername/brain-tumor-detection.git
+git clone https://github.com/krishkrishna03/Braintumor
 cd brain-tumor-detection
 ```
 
